@@ -75,6 +75,14 @@ class AgentQuery(BaseQuery):
             raise toolkit.ValidationError(
                 'external_id_scheme is a required field when external_id is set.'
             )
+        if data_dict.get('external_id'):
+            existing = cls.read_external_id(data_dict['external_id'])
+            if existing is not None and existing.id != data_dict.get('id'):
+                message = toolkit._(
+                    'This ID already belongs to another contributor. '
+                    'Select the existing contributor from the search results.'
+                )
+                raise toolkit.ValidationError({'external_id': [message]})
         all_fields = required + optional
         for k in data_dict:
             if k not in all_fields:
